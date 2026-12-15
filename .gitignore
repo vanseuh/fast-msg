@@ -2,5 +2,7 @@
 *.tmp
 *.pyc
 __pycache__/
+android/build/
+android/*.jks
 .DS_Store
 Thumbs.db

@@ -12,8 +12,14 @@ Lightweight, 100% offline quick-response app for Windows & web browsers — save
   - Compact fixed `466×412` window with only a close (`×`) button that hides straight to the System Tray.
   - Global Windows hotkey (`RegisterHotKey`) to summon or hide-restore the window from anywhere.
 
+- **Android Keyboard (`Fast-msg.apk`)**:
+  - Lightweight (~50 KB) Android Input Method (`InputMethodService`) that fits directly inside your phone's keyboard.
+  - Tap saved messages or emojis to insert straight into WhatsApp, Instagram, SMS, etc., and tap GIFs/stickers/device photos (`MediaStore`) to share via `commitContent`.
+  - Includes a compact manager screen (`1. Enable Keyboard`, `2. Select Keyboard`, `Allow Media`) sharing storage with the keyboard.
+
 ## Quick Start
 - **Windows Desktop App**: Double-click `Fast-msg.exe` (uses your installed Chrome or Edge in `--app` mode and stays in the System Tray when closed).
+- **Android Keyboard**: Install `Fast-msg.apk` on Android 8.0+, open **Fast msg**, tap **1. Enable Keyboard**, then **2. Select Keyboard** (or switch keyboards via the keyboard icon while typing).
 - **Standalone Offline HTML**: Double-click `Fast-msg.html` in any modern browser with no internet required.
 - **Web Files**: Open `index.html` (with `styles.css` and `app.js`).
 
@@ -26,6 +32,13 @@ python -c "import re; h=open('index.html',encoding='utf-8').read(); c=open('styl
 
 # 2. Compile Fast-msg.exe
 & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ "/out:Fast-msg.exe" "/win32icon:desktop-host\fastmsg.ico" "/resource:Fast-msg.html,FastMsg.html" /reference:System.dll,System.Drawing.dll,System.Windows.Forms.dll "desktop-host\FastMsg.cs"
+```
+
+## Building `Fast-msg.apk` from Source
+Requires Android Studio / Android SDK (`build-tools` + `platforms`) and JBR (`javac`, `keytool`):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "android\build-apk.ps1"
 ```
 
 ## License

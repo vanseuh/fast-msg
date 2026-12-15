@@ -7,6 +7,11 @@
   const STORAGE_RECENT_EMOJIS = 'quickreply_recent_emojis_v1';
   const STORAGE_SETTINGS = 'fastmsg_settings_v1';
   const DEFAULT_OPEN_SHORTCUT = 'Ctrl+Alt+F';
+  const HAS_DEVICE_MEDIA_API = Boolean(window.__FASTMSG_EXE__ || window.FastMsgAndroid);
+  const IS_ANDROID_IME = Boolean(window.FastMsgAndroid && window.location.search.indexOf('ime=1') !== -1);
+  if (IS_ANDROID_IME) {
+    document.documentElement.classList.add('ime-mode');
+  }
 
   // IndexedDB Config (for user-uploaded GIFs, stickers, and images)
   const DB_NAME = 'quickreply_media_db';
@@ -751,6 +756,10 @@
 
     const msg = messages.find((m) => m.id === id);
     if (!msg) return;
+    if (IS_ANDROID_IME) {
+      window.FastMsgAndroid.insertText(msg.body);
+      return;
+    }
     const ok = await copyText(msg.body);
     showToast(ok ? 'Message copied!' : 'Copy blocked by browser');
   });
@@ -781,7 +790,7 @@
   let cachedDeviceMedia = null;
 
   async function getDeviceMedia(forceRefresh) {
-    if (!window.__FASTMSG_EXE__) return [];
+    if (!HAS_DEVICE_MEDIA_API) return [];
     if (cachedDeviceMedia && !forceRefresh) return cachedDeviceMedia;
     try {
       const res = await fetch('/api/device-media');
@@ -924,7 +933,28 @@
     });
   }
 
+  function insertMediaInAndroidIme(item) {
+    if (item.isDevice && typeof window.FastMsgAndroid.insertDeviceMedia === 'function') {
+      window.FastMsgAndroid.insertDeviceMedia(item.id, item.name, item.mime || 'image/jpeg');
+      return;
+    }
+    if (item.blob && typeof window.FastMsgAndroid.insertMediaBase64 === 'function') {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const comma = res.indexOf(',');
+        const b64 = comma >= 0 ? res.slice(comma + 1) : res;
+        window.FastMsgAndroid.insertMediaBase64(item.name || 'sticker.png', item.mime || 'image/png', b64);
+      };
+      reader.readAsDataURL(item.blob);
+    }
+  }
+
   async function copyMediaToClipboard(item) {
+    if (IS_ANDROID_IME) {
+      insertMediaInAndroidIme(item);
+      return;
+    }
     if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
       showToast('Direct image copy unsupported here — drag & drop or download');
       return;
@@ -1110,7 +1140,7 @@
   });
 
   if (btnPickFolder && mediaFolderInput) {
-    if (window.__FASTMSG_EXE__) {
+    if (HAS_DEVICE_MEDIA_API) {
       btnPickFolder.hidden = true;
     }
     btnPickFolder.addEventListener('click', () => mediaFolderInput.click());
@@ -1275,6 +1305,10 @@
     pushRecentEmoji(ch);
     if (!emojiSearchEl.value.trim() && emojiCat === 'all') {
       renderEmojis();
+    }
+    if (IS_ANDROID_IME) {
+      window.FastMsgAndroid.insertText(ch);
+      return;
     }
     const ok = await copyText(ch);
     showToast(ok ? 'Copied ' + ch : 'Copy blocked');
