@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#3d9941" />
+  <title>Fast msg</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='%233d9941'/%3E%3Ctext x='12' y='15.5' text-anchor='middle' font-family='system-ui,sans-serif' font-size='9.5' font-weight='800' fill='%23ffffff'%3Emsg%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & 3-Option Navigation -->
+    <header class="topbar">
+      <nav class="tabs" role="tablist" aria-label="Fast msg Sections">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="messages" id="tab-messages">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Messages</span>
+          <span class="tab-count" id="count-messages">0</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="media" id="tab-media">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>GIFs &amp; Stickers</span>
+          <span class="tab-count" id="count-media">0</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="emojis" id="tab-emojis">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+            <line x1="9" y1="9" x2="9.01" y2="9"></line>
+            <line x1="15" y1="9" x2="15.01" y2="9"></line>
+          </svg>
+          <span>Emojis</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-export" title="Export saved messages (JSON)" aria-label="Export saved messages">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-import" title="Import saved messages (JSON)" aria-label="Import saved messages">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </button>
+        <input type="file" id="import-input" accept="application/json,.json" hidden />
+        <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 20.66 7 20.66 17 12 22 3.34 17 3.34 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Option 1: Saved Messages -->
+    <main class="main-content">
+      <section class="panel active" id="panel-messages" role="tabpanel" aria-labelledby="tab-messages">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="msg-search" placeholder="Search saved messages..." autocomplete="off" />
+          </div>
+
+          <button class="primary-icon-btn" id="btn-add-msg" title="Add new message (+)" aria-label="Add new message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>New</span>
+          </button>
+        </div>
+
+        <!-- Inline Add / Edit Message Composer -->
+        <form class="composer" id="msg-composer" hidden>
+          <div class="composer-row">
+            <input type="text" id="msg-title-input" placeholder="Short label (optional, e.g. Greeting, Address)" maxlength="60" />
+          </div>
+          <div class="composer-row">
+            <textarea id="msg-body-input" rows="3" placeholder="Type your quick response message here..." required></textarea>
+          </div>
+          <div class="composer-actions">
+            <button type="button" class="btn-secondary" id="btn-cancel-msg">Cancel</button>
+            <button type="submit" class="btn-primary" id="btn-save-msg">Save Message</button>
+          </div>
+        </form>
+
+        <div class="list-container" id="msg-list"></div>
+      </section>
+
+      <!-- Option 2: GIFs & Stickers (User Uploaded, Stored Locally) -->
+      <section class="panel" id="panel-media" role="tabpanel" aria-labelledby="tab-media" hidden>
+        <div class="toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter media type">
+            <button class="pill-btn active" data-media-filter="all">All</button>
+            <button class="pill-btn" data-media-filter="gif">GIFs</button>
+            <button class="pill-btn" data-media-filter="sticker">Stickers &amp; Images</button>
+          </div>
+
+          <button type="button" class="pill-btn" id="btn-pick-folder" title="Load all GIFs &amp; pictures from a folder">Folder</button>
+          <input type="file" id="media-folder-input" webkitdirectory multiple hidden />
+          <button class="primary-icon-btn" id="btn-upload-media" title="Upload images, GIFs, or stickers from your computer" aria-label="Upload images, GIFs, or stickers">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <path d="M21 15l-5-5L5 21"></path>
+              <path d="M12 7v6"></path>
+              <path d="M9.5 9.5L12 7l2.5 2.5"></path>
+            </svg>
+            <span>Upload</span>
+          </button>
+          <input type="file" id="media-upload-input" accept="image/gif,image/png,image/webp,image/jpeg,image/svg+xml,.gif,.png,.webp,.jpg,.jpeg,.svg" multiple hidden />
+        </div>
+
+        <div class="drop-zone" id="media-drop-zone">
+          <div class="media-grid" id="media-grid"></div>
+        </div>
+      </section>
+
+      <!-- Option 3: Emojis (100% Offline Built-in) -->
+      <section class="panel" id="panel-emojis" role="tabpanel" aria-labelledby="tab-emojis" hidden>
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="emoji-search" placeholder="Search emojis (e.g. smile, fire, heart, ok)..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="emoji-cats" id="emoji-cats" role="group" aria-label="Emoji categories"></div>
+        <div class="emoji-grid-wrap" id="emoji-container"></div>
+      </section>
+    </main>
+
+    <!-- Mobile Floating Quick-Open Icon -->
+    <button type="button" class="mobile-fab" id="mobile-quick-btn" title="Quick open Fast msg" aria-label="Quick open Fast msg" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <rect x="1" y="1" width="22" height="22" rx="4" fill="#3d9941"></rect>
+        <text x="12" y="15.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">msg</text>
+      </svg>
+    </button>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-title">Settings</h2>
+          <button type="button" class="icon-btn" id="btn-close-settings" aria-label="Close settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="setting-section">
+            <div class="setting-label">Theme</div>
+            <div class="theme-choices" role="group" aria-label="Theme selection">
+              <button type="button" class="pill-btn active" data-theme-choice="default">Green &amp; Grey</button>
+              <button type="button" class="pill-btn" data-theme-choice="dark">Dark</button>
+            </div>
+          </div>
+
+          <div class="setting-section">
+            <div class="setting-label">Mobile</div>
+            <label class="toggle-row">
+              <input type="checkbox" id="opt-mobile-fab" />
+              <span>Quick-open icon</span>
+            </label>
+          </div>
+
+          <div class="setting-section">
+            <div class="setting-head-row">
+              <div class="setting-label">Shortcut</div>
+              <button type="button" class="link-btn" id="btn-reset-shortcuts">Reset</button>
+            </div>
+            <div class="shortcut-row">
+              <span class="shortcut-name">Open App</span>
+              <input type="text" class="shortcut-input" id="input-open-shortcut" value="Ctrl+Alt+F" placeholder="Press key..." readonly />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimal Status / Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="app.js?v=6"></script>
+</body>
+</html>
